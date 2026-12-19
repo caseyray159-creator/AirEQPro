@@ -106,18 +106,18 @@ public final class AirEQAudioEngine {
         signalGenerator.setSampleRate(sampleRateHz)
 
         let generator = self.signalGenerator
-        let srcNode = AVAudioSourceNode(format: format) { _, _, frameCount, audioBufferList -> OSStatus in
-            let ablPointer = UnsafeMutableAudioBufferListPointer(audioBufferList)
-            for frame in 0..<Int(frameCount) {
-                let sample = generator.nextSample()
-                for buf in ablPointer {
-                    if let data = buf.mData?.assumingMemoryBound(to: Float.self) {
-                        data[frame] = sample
-                    }
-                }
-            }
-            return noErr
-        }
+        let srcNode = Self.makeSourceNode(format: format, generator: generator)
+
+
+
+
+
+
+
+
+
+
+
         self.sourceNode = srcNode
 
         engine.attach(playerNode)
@@ -583,5 +583,20 @@ public final class AirEQAudioEngine {
             info[MPMediaItemPropertyArtwork] = MPMediaItemArtwork(boundsSize: image.size) { _ in image }
         }
         MPNowPlayingInfoCenter.default().nowPlayingInfo = info
+    }
+
+    nonisolated private static func makeSourceNode(format: AVAudioFormat, generator: SignalGenerator) -> AVAudioSourceNode {
+        AVAudioSourceNode(format: format) { _, _, frameCount, audioBufferList -> OSStatus in
+            let ablPointer = UnsafeMutableAudioBufferListPointer(audioBufferList)
+            for frame in 0..<Int(frameCount) {
+                let sample = generator.nextSample()
+                for buf in ablPointer {
+                    if let data = buf.mData?.assumingMemoryBound(to: Float.self) {
+                        data[frame] = sample
+                    }
+                }
+            }
+            return noErr
+        }
     }
 }
