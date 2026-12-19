@@ -1,0 +1,100 @@
+name: AirEQPro
+options:
+  bundleIdPrefix: com.aireqpro
+  deploymentTarget:
+    iOS: "18.0"
+  xcodeVersion: "16.0"
+  createIntermediateGroups: true
+  defaultConfig: Debug
+
+settings:
+  base:
+    SWIFT_VERSION: "6.0"
+    TARGETED_DEVICE_FAMILY: "1" # iPhone (optimized for iPhone Air 6.5" ProMotion)
+    DEVELOPMENT_TEAM: ""
+    ENABLE_USER_SCRIPT_SANDBOXING: "YES"
+    SWIFT_STRICT_CONCURRENCY: minimal
+
+targets:
+  AirEQPro:
+    type: application
+    platform: iOS
+    deploymentTarget: "18.0"
+    sources:
+      - path: Shared
+      - path: AirEQPro
+        excludes:
+          - Resources/Info.plist
+          - Resources/AirEQPro.entitlements
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.aireqpro.app
+        INFOPLIST_FILE: AirEQPro/Resources/Info.plist
+        CODE_SIGN_ENTITLEMENTS: AirEQPro/Resources/AirEQPro.entitlements
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
+        MARKETING_VERSION: "1.0.0"
+        CURRENT_PROJECT_VERSION: "1"
+    dependencies:
+      - target: AirEQProAU
+        embed: true
+      - sdk: AVFoundation.framework
+      - sdk: AudioToolbox.framework
+      - sdk: Accelerate.framework
+      - sdk: CoreHaptics.framework
+      - sdk: CarPlay.framework
+      - sdk: MediaPlayer.framework
+
+  AirEQProAU:
+    type: app-extension
+    platform: iOS
+    deploymentTarget: "18.0"
+    sources:
+      - path: AirEQProAU
+        excludes:
+          - Info.plist
+          - AirEQProAU.entitlements
+      - path: Shared
+      - path: AirEQPro/Views/Components/Theme.swift
+      - path: AirEQPro/Views/Components/ParametricEQGraphView.swift
+      - path: AirEQPro/Views/Components/BandInspectorBar.swift
+      - path: AirEQPro/Views/Screens/PresetManagerSheet.swift
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.aireqpro.app.auv3
+        INFOPLIST_FILE: AirEQProAU/Info.plist
+        CODE_SIGN_ENTITLEMENTS: AirEQProAU/AirEQProAU.entitlements
+        APPLICATION_EXTENSION_API_ONLY: "YES"
+        SKIP_INSTALL: "YES"
+        MARKETING_VERSION: "1.0.0"
+        CURRENT_PROJECT_VERSION: "1"
+    dependencies:
+      - sdk: AVFoundation.framework
+      - sdk: AudioToolbox.framework
+      - sdk: CoreAudioKit.framework
+      - sdk: Accelerate.framework
+      - sdk: CoreHaptics.framework
+
+  AirEQProTests:
+    type: bundle.unit-test
+    platform: iOS
+    deploymentTarget: "18.0"
+    sources:
+      - path: AirEQProTests
+    dependencies:
+      - target: AirEQPro
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.aireqpro.tests
+        GENERATE_INFOPLIST_FILE: "YES"
+
+schemes:
+  AirEQPro:
+    build:
+      targets:
+        AirEQPro: all
+        AirEQProAU: all
+        AirEQProTests: [test]
+    test:
+      targets:
+        - AirEQProTests

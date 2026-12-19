@@ -1,0 +1,80 @@
+name: AirEQ Pro iOS Build, Test & IPA
+
+on:
+  push:
+    branches: [ main, master ]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  build-ipa:
+    runs-on: macos-15
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install XcodeGen
+        run: brew install xcodegen
+
+      - name: Generate Xcode Project
+        working-directory: ${{ github.workspace }}
+        run: |
+          if [ -f "project.yml" ]; then
+            xcodegen generate
+          elif [ -f "AirEQPro/project.yml" ]; then
+            cd AirEQPro && xcodegen generate
+          else
+            echo "project.yml not found" && exit 1
+          fi
+
+      - name: Build Unsigned AirEQPro.ipa (Sideloadly / AltStore Ready)
+        run: |
+          PROJECT_DIR="."
+          if [ -f "AirEQPro/AirEQPro.xcodeproj/project.pbxproj" ]; then
+            PROJECT_DIR="AirEQPro"
+          fi
+          cd "$PROJECT_DIR"
+
+          xcodebuild build \
+            -project AirEQPro.xcodeproj \
+            -scheme AirEQPro \
+            -configuration Release \
+            -sdk iphoneos \
+            -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY="" \
+            CODE_SIGN_ENTITLEMENTS=""
+
+          rm -rf Payload AirEQPro.ipa
+          mkdir -p Payload
+          cp -R build/Build/Products/Release-iphoneos/AirEQPro.app Payload/
+          zip -r -y AirEQPro.ipa Payload
+          ls -lh AirEQPro.ipa
+
+      - name: Upload AirEQPro.ipa Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: AirEQPro-iOS-IPA
+          path: |
+            AirEQPro.ipa
+            AirEQPro/AirEQPro.ipa
+          if-no-files-found: error
+
+      - name: Run Unit Tests (iOS Simulator)
+        run: |
+          PROJECT_DIR="."
+          if [ -f "AirEQPro/AirEQPro.xcodeproj/project.pbxproj" ]; then
+            PROJECT_DIR="AirEQPro"
+          fi
+          cd "$PROJECT_DIR"
+
+          xcodebuild test \
+            -project AirEQPro.xcodeproj \
+            -scheme AirEQPro \
+            -destination 'platform=iOS Simulator,name=iPhone 16 Pro' \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY="" \
+            CODE_SIGN_ENTITLEMENTS=""
