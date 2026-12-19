@@ -585,7 +585,7 @@ public final class AirEQAudioEngine {
         MPNowPlayingInfoCenter.default().nowPlayingInfo = info
     }
 
-    nonisolated private static func makeSourceNode(format: AVAudioFormat, generator: SignalGenerator) -> AVAudioSourceNode {
+    nonisolated private static func makeSourceNode(format: AVAudioFormat, generator: TestSignalGenerator) -> AVAudioSourceNode {
         AVAudioSourceNode(format: format) { _, _, frameCount, audioBufferList -> OSStatus in
             let ablPointer = UnsafeMutableAudioBufferListPointer(audioBufferList)
             for frame in 0..<Int(frameCount) {
