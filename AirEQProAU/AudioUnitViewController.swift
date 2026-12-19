@@ -16,7 +16,7 @@ public final class AudioUnitViewController: AUViewController, AUAudioUnitFactory
     }
 
     public nonisolated func createAudioUnit(with componentDescription: AudioComponentDescription) throws -> AUAudioUnit {
-        let unit = try AirEQAudioUnit(componentDescription: componentDescription, options: [])
+        nonisolated(unsafe) let unit = try AirEQAudioUnit(componentDescription: componentDescription, options: [])
         Task { @MainActor in
             self.audioUnit = unit
             self.store.onConfigurationChanged = { [weak unit] newConfig in
