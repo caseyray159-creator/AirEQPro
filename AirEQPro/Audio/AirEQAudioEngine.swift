@@ -318,7 +318,7 @@ public final class AirEQAudioEngine {
             durationSeconds = dur.seconds.isFinite ? dur.seconds : 0
         }
 
-        if let metadata = try? await asset.load(.commonMetadata) {
+        let metadata = asset.commonMetadata; if !metadata.isEmpty {
             for item in metadata {
                 guard let key = item.commonKey else { continue }
                 switch key {
